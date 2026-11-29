@@ -10,10 +10,22 @@ Open-source Python tool with two modules that share one calculation core:
 ## Quick start
 
 ```bash
-pip install -r requirements.txt
-python -m pytest          # 29 tests
-python run_demo.py        # writes outputs/financed_emissions_by_loan.csv
-streamlit run app.py      # interactive demo
+pip install -e ".[app,dev]"   # installs the rcat package + Streamlit + pytest
+python -m pytest              # 29 tests
+rcat                         # worked example of both modules
+rcat --standards             # list the governing standards
+rcat --loans 100 --region Quebec
+streamlit run app.py         # interactive demo
+```
+
+After `pip install -e .`, `import rcat` works from any directory and the `rcat`
+command is on your PATH. As a library:
+
+```python
+from rcat import load_grid_factors, load_eui, portfolio_summary, DataCentre, embodied_lifecycle
+from rcat.portfolio import synthetic_portfolio
+grid, eui = load_grid_factors(), load_eui()
+df, summary = portfolio_summary(synthetic_portfolio(50), grid, eui)
 ```
 
 ## Calculation standards
@@ -53,6 +65,8 @@ src/rcat/lca.py          EN 15978 / ISO 15686 embodied carbon over a reference s
 src/rcat/standards.py    registry of the standards governing each calculation
 src/rcat/portfolio.py    synthetic loan book generator (seeded, deterministic)
 src/rcat/factors.py      CSV loaders
+src/rcat/cli.py          `rcat` command-line entry point
+pyproject.toml           installable package (pip install -e .)
 data/                    sourced emission factors, benchmark EUIs, embodied benchmarks (each with a source column)
 tests/                   hand-calculated unit tests
 docs/METHODOLOGY.md      assumptions, formulas, standards, limitations
