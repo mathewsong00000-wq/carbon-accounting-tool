@@ -73,6 +73,10 @@ docs/METHODOLOGY.md      assumptions, formulas, standards, limitations
 app.py                   Streamlit demo
 ```
 
+## License
+
+MIT - see [LICENSE](LICENSE).
+
 ## Limitations
 
 Simplified data quality ladder (scores 1 and 3 only); financed emissions are operational by default, with embodied carbon available as an opt-in EN 15978 term (`financed_embodied`); grid factors are single-year static values and the tool treats a building's whole site energy as electricity (no fuel split); residual-mix factors for Canadian provinces are proxied by the grid factor; embodied intensities are representative benchmarks pending project EPDs; synthetic hourly supply profile; one replacement scenario, no uncertainty analysis; no Scope 1 or refrigerant leakage. The loan book and data-centre scenario are synthetic. Not disclosure-ready.
