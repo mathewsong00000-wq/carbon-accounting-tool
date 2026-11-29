@@ -1,0 +1,5 @@
+building_type,eui_kwh_per_m2_year,status
+Office,220,ILLUSTRATIVE - replace with sourced benchmark (e.g. NRCan / ENERGY STAR Portfolio Manager)
+Retail,250,ILLUSTRATIVE - replace with sourced benchmark
+Multi-unit residential,190,ILLUSTRATIVE - replace with sourced benchmark
+Industrial,160,ILLUSTRATIVE - replace with sourced benchmark

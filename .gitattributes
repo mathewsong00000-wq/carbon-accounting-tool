@@ -1,0 +1,5 @@
+# Normalize line endings to LF in the repository; check out native on Windows.
+* text=auto eol=lf
+
+# Keep CSV data stable across platforms.
+*.csv text eol=lf
