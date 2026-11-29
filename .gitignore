@@ -35,3 +35,6 @@ Thumbs.db
 
 # Private job-search planning notes - keep local, never commit
 docs/target-roles.md
+
+# Claude Code project instructions - keep local, not for the public repo
+CLAUDE.md
