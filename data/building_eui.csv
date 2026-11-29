@@ -1,5 +1,5 @@
-building_type,eui_kwh_per_m2_year,status
-Office,220,ILLUSTRATIVE - replace with sourced benchmark (e.g. NRCan / ENERGY STAR Portfolio Manager)
-Retail,250,ILLUSTRATIVE - replace with sourced benchmark
-Multi-unit residential,190,ILLUSTRATIVE - replace with sourced benchmark
-Industrial,160,ILLUSTRATIVE - replace with sourced benchmark
+building_type,eui_kwh_per_m2_year,source
+Office,242,ENERGY STAR Portfolio Manager Canadian National Median Table (Aug 2023) - Office (excl. medical) site EUI 0.87 GJ/m2 x 277.8; from StatCan SCIEU 2019
+Retail,236,ENERGY STAR Portfolio Manager Canadian National Median Table (Aug 2023) - Retail Store site EUI 0.85 GJ/m2 x 277.8; from StatCan SCIEU 2019
+Multi-unit residential,228,ENERGY STAR Portfolio Manager Canadian National Median Table (Aug 2023) - Multifamily Housing site EUI 0.82 GJ/m2 x 277.8; from NRCan SECMURBs 2018
+Industrial,200,ENERGY STAR Portfolio Manager Canadian National Median Table (Aug 2023) - Non-Refrigerated Warehouse (proxy) site EUI 0.72 GJ/m2 x 277.8; from StatCan SCIEU 2019

@@ -1,6 +1,6 @@
-region,kgco2e_per_kwh_grid,kgco2e_per_kwh_residual_mix,status
-Ontario,0.030,0.045,ILLUSTRATIVE - verify against Canada National Inventory Report before use
-Alberta,0.540,0.590,ILLUSTRATIVE - verify against Canada National Inventory Report before use
-Quebec,0.002,0.005,ILLUSTRATIVE - verify against Canada National Inventory Report before use
-Virginia,0.320,0.400,ILLUSTRATIVE - verify against EPA eGRID before use
-Oregon,0.150,0.250,ILLUSTRATIVE - verify against EPA eGRID before use
+region,kgco2e_per_kwh_grid,kgco2e_per_kwh_residual_mix,source
+Ontario,0.030,0.030,ECCC Emission Factors and Reference Values v4.0 (Sep 2026) Table 5.1 consumption intensity for 2023-24 (aligned to NIR 1990-2024); no published Canadian residual mix so grid value used as market-based proxy
+Alberta,0.540,0.540,ECCC Emission Factors and Reference Values v4.0 (Sep 2026) Table 5.1 consumption intensity for 2023-24; residual-mix proxy = grid
+Quebec,0.0017,0.0017,ECCC Emission Factors and Reference Values v4.0 (Sep 2026) Table 5.1 consumption intensity for 2023-24; residual-mix proxy = grid
+Virginia,0.270,0.285,EPA eGRID2023 subregion SRVC (SERC Virginia/Carolina) CO2e output rate 596.3 lb/MWh; residual mix Green-e 2024 (2022 data) SRVC 629.1 lb CO2/MWh
+Oregon,0.288,0.281,EPA eGRID2023 subregion NWPP (WECC Northwest) CO2e output rate 635.3 lb/MWh; residual mix Green-e 2024 (2022 data) NWPP 620.5 lb CO2/MWh

@@ -1,7 +1,9 @@
 """Loaders for emission factor and benchmark tables.
 
-The shipped CSVs are ILLUSTRATIVE. Replace them with sourced values
-(Canada NIR, EPA eGRID, ecoinvent, etc.) before drawing any conclusions.
+The grid-factor and EUI CSVs carry sourced values with citations in a `source`
+column (ECCC/NIR, EPA eGRID, ENERGY STAR/SCIEU). Embodied intensities are
+representative benchmarks to be replaced with project-specific EPDs. Results on
+synthetic portfolios or scenarios are illustrative of the method, not real findings.
 """
 from pathlib import Path
 import pandas as pd
@@ -20,8 +22,8 @@ def load_eui(path=None) -> pd.DataFrame:
 
 
 def load_embodied_factors(path=None) -> pd.DataFrame:
-    """Illustrative EPD-style embodied intensities for the EN 15978 / ISO 15686
-    life-cycle engine (``rcat.lca``). Values are placeholders flagged ILLUSTRATIVE;
-    replace with sourced EPDs (ISO 14025 / EN 15804)."""
+    """Representative EPD-style embodied intensities for the EN 15978 / ISO 15686
+    life-cycle engine (``rcat.lca``). Values are representative published benchmarks;
+    replace with sourced EPDs (ISO 14025 / EN 15804) for a specific project."""
     df = pd.read_csv(path or DATA_DIR / "embodied_factors.csv")
     return df.set_index("element")

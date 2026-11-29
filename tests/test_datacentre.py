@@ -18,8 +18,8 @@ def test_pue_below_one_rejected():
 
 
 def test_location_based_hand_calc():
-    # 105,120 MWh x 0.32 t/MWh
-    assert scope2_location(dc, grid) == pytest.approx(105_120 * 0.32)
+    # 105,120 MWh x 0.270 t/MWh (Virginia, eGRID2023 SRVC)
+    assert scope2_location(dc, grid) == pytest.approx(105_120 * 0.270)
 
 
 def test_market_based_zero_when_fully_matched():
@@ -27,7 +27,8 @@ def test_market_based_zero_when_fully_matched():
 
 
 def test_market_uses_residual_mix_when_unmatched():
-    assert scope2_market(dc, grid) == pytest.approx(105_120 * 0.40)
+    # Virginia residual mix 0.285 t/MWh (Green-e 2024, SRVC)
+    assert scope2_market(dc, grid) == pytest.approx(105_120 * 0.285)
 
 
 def test_hourly_cfe_bounds_and_example():

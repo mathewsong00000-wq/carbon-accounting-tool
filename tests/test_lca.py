@@ -66,7 +66,7 @@ def test_embodied_over_rsp_aggregates_in_tonnes():
 
 # --- the lifecycle engine reduces to the flat amortisation -----------------
 def test_lifecycle_reduces_to_embodied_annual():
-    """With only A1-A3 data and RSP = building life, EN 15978 annualised A–C
+    """With only A1-A3 data and RSP = building life, EN 15978 annualised A-C
     equals the original flat embodied_annual total."""
     dc = DataCentre(it_load_mw=10, pue=1.2, region="Virginia", floor_area_m2=20_000)
     flat = embodied_annual(dc)["total"]

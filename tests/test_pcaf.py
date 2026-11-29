@@ -31,8 +31,8 @@ def test_metered_loan_hand_calc():
 def test_estimated_loan_uses_eui_and_dq3():
     loan = Loan("T2", 1e6, 4e6, "Office", "Ontario", 5_000)
     r = financed_emissions(loan, grid, eui)
-    # 5,000 m2 x 220 kWh/m2 x 0.030 / 1000 = 33 t ; AF 0.25 -> 8.25 t
-    assert r["financed_tco2e"] == pytest.approx(8.25)
+    # 5,000 m2 x 242 kWh/m2 (Office site EUI) x 0.030 (Ontario) / 1000 = 36.3 t ; AF 0.25 -> 9.075 t
+    assert r["financed_tco2e"] == pytest.approx(9.075)
     assert r["dq_score"] == 3
 
 

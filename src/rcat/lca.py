@@ -3,17 +3,17 @@
 This module implements the calculation method the building-LCA standards
 prescribe, rather than a flat amortisation:
 
-* ISO 14040 / ISO 14044 — LCA framework: a functional unit, a declared system
+* ISO 14040 / ISO 14044 - LCA framework: a functional unit, a declared system
   boundary, and an explicit cut-off (here: embodied global-warming potential of
   the elements supplied; operational energy is handled elsewhere).
-* ISO 15686-1 Factors Method — component service life:
+* ISO 15686-1 Factors Method - component service life:
       ESL = RSL x A x B x C x D x E x F x G   (each factor defaults to 1.0)
-* EN 15804 — life-cycle information modules A1–A3 (product), A4–A5
-  (construction), B (use, here B4 replacement), C1–C4 (end of life) and module D
+* EN 15804 - life-cycle information modules A1-A3 (product), A4-A5
+  (construction), B (use, here B4 replacement), C1-C4 (end of life) and module D
   (benefits and loads beyond the system boundary, reported separately).
-* EN 15978 — building-level aggregation over a Reference Study Period. The RSP
+* EN 15978 - building-level aggregation over a Reference Study Period. The RSP
   sets how many replacement cycles fall inside the boundary; the life-cycle
-  total (A–C) excludes module D.
+  total (A-C) excludes module D.
 
 Replacement convention (made explicit, as EN 15978 permits scenario choice):
 an element installed at t=0 with estimated service life ESL is replaced at
@@ -21,12 +21,12 @@ ESL, 2*ESL, ... strictly before the RSP ends, giving
 
     replacements = max(ceil(RSP / ESL) - 1, 0)
 
-Every installed instance (1 initial + replacements) incurs product (A1–A3) and
-construction (A4–A5) impacts and, eventually, an end-of-life (C) impact. Module
-D is accrued per instance and reported on its own line, never added to A–C.
+Every installed instance (1 initial + replacements) incurs product (A1-A3) and
+construction (A4-A5) impacts and, eventually, an end-of-life (C) impact. Module
+D is accrued per instance and reported on its own line, never added to A-C.
 
-All intensities passed in are ILLUSTRATIVE placeholders unless the caller
-supplies sourced EPD values (ISO 14025 / EN 15804). This file invents no data.
+Intensities passed in should come from Type III EPDs (ISO 14025 / EN 15804); the
+shipped defaults are representative benchmarks. This file invents no data.
 """
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def replacements_over_rsp(rsp_years: float, esl_years: float) -> int:
 class Element:
     """One construction element / product, with EPD-style intensities per unit.
 
-    Intensities are kgCO2e per ``unit`` (e.g. per m2, or per server). Only A1–A3
+    Intensities are kgCO2e per ``unit`` (e.g. per m2, or per server). Only A1-A3
     is required; the construction, end-of-life and module-D intensities default
     to 0 so a caller who only has product-stage data is not forced to invent the
     rest (ISO 14044 cut-off, stated honestly rather than fabricated).
@@ -80,7 +80,7 @@ class Element:
     unit: str = "unit"
     a1a3_kgco2e_per_unit: float = 0.0          # product stage
     a4a5_kgco2e_per_unit: float = 0.0          # transport + construction/installation
-    c_kgco2e_per_unit: float = 0.0             # C1–C4 end of life
+    c_kgco2e_per_unit: float = 0.0             # C1-C4 end of life
     module_d_kgco2e_per_unit: float = 0.0      # benefits/loads beyond boundary (often negative)
     reference_service_life_years: float = 60.0
     service_life_factors: Mapping[str, float] = field(default_factory=dict)
@@ -94,9 +94,9 @@ def element_embodied_over_rsp(element: Element, rsp_years: float) -> Dict[str, f
     instances = n_repl + 1  # initial install plus each replacement
 
     qty = element.quantity
-    product = instances * qty * element.a1a3_kgco2e_per_unit            # A1–A3
-    construction = instances * qty * element.a4a5_kgco2e_per_unit       # A4–A5
-    end_of_life = instances * qty * element.c_kgco2e_per_unit           # C1–C4
+    product = instances * qty * element.a1a3_kgco2e_per_unit            # A1-A3
+    construction = instances * qty * element.a4a5_kgco2e_per_unit       # A4-A5
+    end_of_life = instances * qty * element.c_kgco2e_per_unit           # C1-C4
     module_d = instances * qty * element.module_d_kgco2e_per_unit       # D (separate)
 
     # Split product/construction into the initial install (A) and the recurring
@@ -122,7 +122,7 @@ def element_embodied_over_rsp(element: Element, rsp_years: float) -> Dict[str, f
 def embodied_over_rsp(elements: Iterable[Element], rsp_years: float) -> Dict[str, object]:
     """Aggregate embodied carbon across elements over the RSP (EN 15978).
 
-    Returns tonnes CO2e. ``total_excl_D`` is the life-cycle A–C figure; module D
+    Returns tonnes CO2e. ``total_excl_D`` is the life-cycle A-C figure; module D
     is reported separately, never summed into it.
     """
     if rsp_years <= 0:

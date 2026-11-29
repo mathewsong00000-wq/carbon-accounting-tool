@@ -32,3 +32,6 @@ Thumbs.db
 
 # Claude Code local settings (keep shared settings.json if any, ignore local)
 .claude/settings.local.json
+
+# Private job-search planning notes - keep local, never commit
+docs/target-roles.md

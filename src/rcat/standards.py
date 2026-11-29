@@ -3,8 +3,8 @@
 This module does not invent emission factors or benchmarks. It records the
 *calculation standards* each part of the tool follows, so that every result can
 be traced to the published method that constrains it. Standard numbers, titles,
-issuing bodies and years are matters of public record; the values in ``data/``
-remain ILLUSTRATIVE and are governed separately (see ``docs/METHODOLOGY.md``).
+issuing bodies and years are matters of public record; the factor values in ``data/``
+carry their own source citations and are governed separately (see ``docs/METHODOLOGY.md``).
 
 The standards below were identified from the GHG-accounting methods the tool
 already applies (GHG Protocol, PCAF) and from the building-LCA standards used in
@@ -72,7 +72,7 @@ STANDARDS: Dict[str, Standard] = {
         governs="How component service life (and therefore replacement counts) is estimated.",
         calc_rules=[
             "Factors Method: Estimated Service Life (ESL) = Reference Service Life (RSL) "
-            "x factors A–G (quality, design, execution, indoor, outdoor, use, maintenance).",
+            "x factors A-G (quality, design, execution, indoor, outdoor, use, maintenance).",
             "Each factor defaults to 1.0 and adjusts the RSL up or down.",
         ],
     ),
@@ -81,10 +81,10 @@ STANDARDS: Dict[str, Standard] = {
         title="Sustainability of construction works - Environmental product declarations - "
               "Core rules for the product category of construction products",
         issuer="CEN",
-        governs="The life-cycle module definitions (A–D) used to structure embodied carbon.",
+        governs="The life-cycle module definitions (A-D) used to structure embodied carbon.",
         calc_rules=[
-            "Report impacts by information module: A1–A3 product, A4–A5 construction, "
-            "B1–B7 use, C1–C4 end of life, and module D separately.",
+            "Report impacts by information module: A1-A3 product, A4-A5 construction, "
+            "B1-B7 use, C1-C4 end of life, and module D separately.",
             "Declare biogenic carbon and module D (reuse/recovery/recycling) as separate line items.",
         ],
     ),
@@ -97,7 +97,7 @@ STANDARDS: Dict[str, Standard] = {
         calc_rules=[
             "Assess over a declared Reference Study Period (RSP); the RSP sets which "
             "maintenance, replacement and end-of-life processes fall inside the boundary.",
-            "Life-cycle total (A–C) excludes module D, which is reported separately.",
+            "Life-cycle total (A-C) excludes module D, which is reported separately.",
             "Recurring replacement (B4) over the RSP is driven by component service life.",
         ],
     ),

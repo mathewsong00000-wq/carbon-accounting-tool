@@ -25,14 +25,34 @@ Not implemented: DQ scores 2, 4 and 5 (energy labels, area-estimated-from-value)
   - Building: `area x kgCO2e/m2 / 1000 / design life`.
   - IT equipment: `servers x kgCO2e per server / 1000 / refresh years`.
 
-## 3. Data and assumptions
+## 3. Data and sources
 
-Every factor in `data/*.csv` is flagged ILLUSTRATIVE. Sources to use when replacing them:
-- Canada's National Inventory Report (grid intensity by province)
-- EPA eGRID (US subregions)
-- Utility or residual mix publications for market-based factors
-- ENERGY STAR Portfolio Manager / NRCan benchmarks for EUI
-- OneClick LCA / EC3 / ecoinvent for embodied carbon
+Each factor in `data/*.csv` carries its citation in a `source` column. Current sources:
+
+- **Grid intensity, Canada (Ontario, Alberta, Quebec):** ECCC, *Emission Factors and
+  Reference Values* v4.0 (Sep 2026), Table 5.1 electricity consumption intensity for
+  2023-24, aligned to the National Inventory Report 1990-2024. Ontario 0.030, Alberta
+  0.540, Quebec 0.0017 kgCO2e/kWh (consumption-based, CO2e).
+- **Grid intensity, US (Virginia, Oregon):** EPA eGRID2023 subregion CO2e output rates -
+  SRVC (SERC Virginia/Carolina) 596.3 lb/MWh = 0.270 kgCO2e/kWh for Virginia; NWPP (WECC
+  Northwest) 635.3 lb/MWh = 0.288 for Oregon.
+- **Residual-mix factors (market-based):** Green-e / Resource Solutions, *2024 Residual
+  Mix Emissions Rates* (2022 data) - SRVC 629.1 lb CO2/MWh = 0.285, NWPP 620.5 = 0.281.
+  Canada has no published residual mix, so the three Canadian provinces use the grid
+  factor as a proxy (noted in the CSV).
+- **Benchmark EUIs:** ENERGY STAR Portfolio Manager *Canadian National Median Table*
+  (Aug 2023), site EUI by property type, from StatCan SCIEU 2019 and NRCan SECMURBs 2018.
+  Converted GJ/m2 to kWh/m2 (x277.8). The tool treats a building's whole site energy as
+  electricity (no fuel split), which overstates grid-based emissions for gas-heated stock.
+- **Embodied intensities:** representative published benchmarks (LETI / RIBA 2030 for
+  buildings; Dell PowerEdge product carbon footprints for servers), not project-specific.
+  Replace with Type III EPDs (ISO 14025 / EN 15804) - ideally via EC3 / ecoinvent / OneClick
+  LCA - before using any embodied result.
+
+Caveats worth repeating: the eGRID figures were read via a published compilation of the
+EPA release and should be confirmed against the EPA eGRID2023 workbook; grid intensity is
+CO2e while the residual-mix figures are CO2-only; and every result on a synthetic portfolio
+or scenario is illustrative of the method, not a real finding.
 
 ## 4. Embodied carbon: EN 15978 life-cycle over a reference study period
 
@@ -59,7 +79,8 @@ financed-emissions module (`financed_embodied`).
   impacts. The life-cycle total is A-C; **module D is never summed into it**.
 - **Product data (ISO 14025 / EN 15804).** Intensities are intended to come from
   Type III EPDs developed under a common PCR. The shipped `data/embodied_factors.csv`
-  values are ILLUSTRATIVE placeholders.
+  values are representative published benchmarks (LETI/RIBA, Dell PCFs), to be
+  replaced with project-specific EPDs.
 
 Replacement convention chosen (EN 15978 permits scenario choice): an element
 installed at t=0 is replaced strictly before the RSP ends; the component standing
@@ -73,8 +94,8 @@ result equals the original `embodied_annual` figure (asserted in
 ## 5. Governing standards
 
 `src/rcat/standards.py` records the standard that governs each calculation. Standard
-numbers, titles and issuers are public record; the factor *values* in `data/` remain
-ILLUSTRATIVE and are governed separately (sections 3-4).
+numbers, titles and issuers are public record; the factor *values* in `data/` carry
+their own `source` citations and are governed separately (sections 3-4).
 
 | Calculation | Governing standard(s) |
 |---|---|

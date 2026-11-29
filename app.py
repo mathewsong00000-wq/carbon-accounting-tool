@@ -14,12 +14,15 @@ from rcat.datacentre import synthetic_cfe_profile, HOURS
 
 st.set_page_config(page_title="Real-asset Carbon Accounting", layout="wide")
 st.title("Real-asset Carbon Accounting Tool")
-st.warning("All inputs are synthetic and emission factors are illustrative. Not for disclosure use.")
+st.warning("Emission factors are sourced (ECCC/NIR, EPA eGRID, ENERGY STAR); embodied "
+           "intensities are representative benchmarks. The loan book and data-centre "
+           "scenario are synthetic, so results illustrate the method, not real findings. "
+           "Not for disclosure use.")
 
 with st.expander("Calculation standards applied"):
-    st.caption("Each calculation follows a published standard; the data remain illustrative.")
+    st.caption("Each calculation follows a published standard; factor values carry source citations.")
     for s in standards.STANDARDS.values():
-        st.markdown(f"**{s.code}** — {s.title} ({s.issuer})  \n_{s.governs}_")
+        st.markdown(f"**{s.code}** - {s.title} ({s.issuer})  \n_{s.governs}_")
 
 grid, eui = load_grid_factors(), load_eui()
 

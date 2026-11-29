@@ -5,7 +5,7 @@ Open-source Python tool with two modules that share one calculation core:
 1. **Financed emissions (banks):** PCAF-style attribution of building emissions to a lender for a commercial real estate (CRE) loan book. Reports financed tCO2e, physical intensity (kgCO2e/m2), economic intensity (tCO2e per CAD million) and an outstanding-weighted data quality score.
 2. **Data centre carbon (big tech):** Scope 2 under both location-based and market-based methods, hourly carbon-free energy (CFE) score, and annualised embodied carbon of the building and IT equipment.
 
-> **All data in this repository is synthetic or illustrative.** Emission factors in `data/` are placeholders flagged `ILLUSTRATIVE`. Replace them with sourced values (Canada National Inventory Report, EPA eGRID, ecoinvent, etc.) before using results for anything real. See `docs/METHODOLOGY.md`.
+> **Emission factors are sourced; the portfolio and scenarios are synthetic.** Grid factors and building EUIs in `data/` now carry real citations (ECCC/NIR, EPA eGRID, ENERGY STAR/SCIEU) in a `source` column; embodied intensities are representative published benchmarks (LETI/RIBA, Dell PCFs) to be replaced with project-specific EPDs. The loan book and data-centre configuration are generated synthetic examples, so the **results are illustrative of the method, not real findings.** See `docs/METHODOLOGY.md`.
 
 ## Quick start
 
@@ -18,9 +18,9 @@ streamlit run app.py      # interactive demo
 
 ## Calculation standards
 
-Each calculation follows a published standard; the factor values in `data/` stay
-ILLUSTRATIVE and are governed separately. See `src/rcat/standards.py` and
-`docs/METHODOLOGY.md`.
+Each calculation follows a published standard; the factor values in `data/` carry
+their own `source` citations and are governed separately. See `src/rcat/standards.py`
+and `docs/METHODOLOGY.md`.
 
 | Calculation | Governing standard(s) |
 |---|---|
@@ -38,10 +38,10 @@ The embodied-carbon engine (`src/rcat/lca.py`) assesses life-cycle modules
 counts - the method from M. Song's thesis on reference study periods. It reduces
 exactly to the previous flat amortisation as a special case.
 
-## What the demo shows (illustrative numbers)
+## What the demo shows (synthetic portfolio, sourced factors)
 
-- A 50-loan synthetic CRE book gives about 19.8 ktCO2e/yr financed emissions, about 33 kgCO2e/m2, with a weighted data quality score of 2.4. Regional grid mix dominates: Alberta-based loans drive most of the total.
-- For a 10 MW IT data centre, **embodied carbon is about 9% of the footprint on a high-carbon grid but over 90% on a very clean grid**, so construction and hardware matter most exactly where operational emissions are lowest.
+- A 50-loan synthetic CRE book gives about 21.4 ktCO2e/yr financed emissions, about 36 kgCO2e/m2, with a weighted data quality score of 2.4. Regional grid mix dominates: Alberta-based loans (grid 0.540 kgCO2e/kWh) drive about 92% of the total, while Quebec's hydro grid (0.0017) contributes under half a percent.
+- For a 10 MW IT data centre, **embodied carbon is about 11% of the footprint on a high-carbon grid but about 95% on a very clean grid**, so construction and hardware matter most exactly where operational emissions are lowest.
 - Contracting 100% of annual energy volume as renewables yields only about 71% hourly CFE with a solar/wind-shaped supply profile, which is why annual matching and hourly matching can tell different stories.
 
 ## Structure
@@ -53,7 +53,7 @@ src/rcat/lca.py          EN 15978 / ISO 15686 embodied carbon over a reference s
 src/rcat/standards.py    registry of the standards governing each calculation
 src/rcat/portfolio.py    synthetic loan book generator (seeded, deterministic)
 src/rcat/factors.py      CSV loaders
-data/                    illustrative emission factors, benchmark EUIs, embodied factors
+data/                    sourced emission factors, benchmark EUIs, embodied benchmarks (each with a source column)
 tests/                   hand-calculated unit tests
 docs/METHODOLOGY.md      assumptions, formulas, standards, limitations
 app.py                   Streamlit demo
@@ -61,4 +61,4 @@ app.py                   Streamlit demo
 
 ## Limitations
 
-Simplified data quality ladder (scores 1 and 3 only); financed emissions are operational by default, with embodied carbon available as an opt-in EN 15978 term (`financed_embodied`); single-year static grid factors; synthetic hourly supply profile; illustrative embodied intensities; one replacement scenario, no uncertainty analysis; no Scope 1 or refrigerant leakage. Not disclosure-ready.
+Simplified data quality ladder (scores 1 and 3 only); financed emissions are operational by default, with embodied carbon available as an opt-in EN 15978 term (`financed_embodied`); grid factors are single-year static values and the tool treats a building's whole site energy as electricity (no fuel split); residual-mix factors for Canadian provinces are proxied by the grid factor; embodied intensities are representative benchmarks pending project EPDs; synthetic hourly supply profile; one replacement scenario, no uncertainty analysis; no Scope 1 or refrigerant leakage. The loan book and data-centre scenario are synthetic. Not disclosure-ready.

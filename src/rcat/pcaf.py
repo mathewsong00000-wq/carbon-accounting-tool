@@ -82,11 +82,11 @@ def financed_embodied(loan: Loan, a1a3_kgco2e_per_m2: float, rsp_years: int,
     the lender by the same PCAF attribution factor:
 
         financed embodied (tCO2e/yr) = attribution factor
-                                       x annualized embodied carbon (A–C, over RSP)
+                                       x annualized embodied carbon (A-C, over RSP)
 
     It is opt-in and reported separately from operational financed emissions. All
-    intensities are ILLUSTRATIVE unless sourced EPD values (ISO 14025 / EN 15804)
-    are supplied. Module D is reported separately, never added to the A–C total.
+    intensities should come from sourced EPD values (ISO 14025 / EN 15804); the demo
+    uses representative benchmarks. Module D is reported separately, never added to the A-C total.
     """
     af = attribution_factor(loan.outstanding, loan.property_value)
     element = Element(
@@ -107,7 +107,7 @@ def financed_embodied(loan: Loan, a1a3_kgco2e_per_m2: float, rsp_years: int,
         "attribution_factor": af,
         "building_embodied_tco2e_yr": annual_ac,
         "financed_embodied_tco2e_yr": af * annual_ac,
-        "financed_module_d_tco2e_yr": af * annual_d,  # separate, not in the A–C total
+        "financed_module_d_tco2e_yr": af * annual_d,  # separate, not in the A-C total
     }
 
 

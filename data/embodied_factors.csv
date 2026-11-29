@@ -1,5 +1,5 @@
-element,unit,a1a3_kgco2e_per_unit,a4a5_kgco2e_per_unit,c_kgco2e_per_unit,module_d_kgco2e_per_unit,reference_service_life_years,status
-Building shell (office),m2,320,25,18,-40,60,ILLUSTRATIVE - replace with sourced EPDs (ISO 14025 / EN 15804); values are placeholders
-MEP services,m2,110,8,6,-5,25,ILLUSTRATIVE - replace with sourced EPDs (ISO 14025 / EN 15804); values are placeholders
-Data centre building,m2,1200,60,40,-120,50,ILLUSTRATIVE - replace with sourced EPDs; placeholder
-Server (per unit),unit,1500,40,30,-200,5,ILLUSTRATIVE - replace with hardware LCA / EPD; placeholder
+element,unit,a1a3_kgco2e_per_unit,a4a5_kgco2e_per_unit,c_kgco2e_per_unit,module_d_kgco2e_per_unit,reference_service_life_years,source
+Building shell (office),m2,350,25,18,-40,60,Representative benchmark - LETI/RIBA 2030 upfront embodied carbon (A1-A3 structure+envelope ~300-400 kgCO2e/m2); replace with project EPDs per EN 15804 / ISO 14025
+MEP services,m2,110,8,6,-5,25,Representative benchmark for building services; replace with project EPDs per EN 15804 / ISO 14025
+Data centre building,m2,1200,60,40,-120,50,Representative benchmark (data centres are more material-intensive than typical commercial); replace with project EPD
+Server (per unit),unit,1200,40,30,-200,5,Representative - Dell PowerEdge product carbon footprints (PAIA/MIT) manufacturing portion; published lifecycle totals ~3450-8640 kgCO2e include use phase; replace with product EPD
