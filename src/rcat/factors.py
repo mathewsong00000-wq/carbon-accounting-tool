@@ -17,3 +17,11 @@ def load_grid_factors(path=None) -> pd.DataFrame:
 def load_eui(path=None) -> pd.DataFrame:
     df = pd.read_csv(path or DATA_DIR / "building_eui.csv")
     return df.set_index("building_type")
+
+
+def load_embodied_factors(path=None) -> pd.DataFrame:
+    """Illustrative EPD-style embodied intensities for the EN 15978 / ISO 15686
+    life-cycle engine (``rcat.lca``). Values are placeholders flagged ILLUSTRATIVE;
+    replace with sourced EPDs (ISO 14025 / EN 15804)."""
+    df = pd.read_csv(path or DATA_DIR / "embodied_factors.csv")
+    return df.set_index("element")

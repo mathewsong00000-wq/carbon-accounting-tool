@@ -7,13 +7,20 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 import numpy as np
 import streamlit as st
 from rcat import (DataCentre, load_grid_factors, load_eui, portfolio_summary, operational_energy_mwh,
-                  scope2_location, scope2_market, hourly_cfe, embodied_annual)
+                  scope2_location, scope2_market, hourly_cfe, embodied_annual, embodied_lifecycle,
+                  standards)
 from rcat.portfolio import synthetic_portfolio
 from rcat.datacentre import synthetic_cfe_profile, HOURS
 
 st.set_page_config(page_title="Real-asset Carbon Accounting", layout="wide")
 st.title("Real-asset Carbon Accounting Tool")
 st.warning("All inputs are synthetic and emission factors are illustrative. Not for disclosure use.")
+
+with st.expander("Calculation standards applied"):
+    st.caption("Each calculation follows a published standard; the data remain illustrative.")
+    for s in standards.STANDARDS.values():
+        st.markdown(f"**{s.code}** — {s.title} ({s.issuer})  \n_{s.governs}_")
+
 grid, eui = load_grid_factors(), load_eui()
 
 tab1, tab2 = st.tabs(["Financed emissions (CRE)", "Data centre"])
@@ -37,14 +44,26 @@ with tab2:
     region = left.selectbox("Region", list(grid.index))
     area = left.number_input("Floor area (m2)", 1000, 200_000, 20_000)
     renew = right.slider("Contracted renewable share of annual energy", 0.0, 1.0, 0.0, 0.05)
+    rsp = right.slider("Reference study period (years), EN 15978", 10, 80, 50, 5)
     dc = DataCentre(it, pue, region, float(area))
     e = operational_energy_mwh(dc)
     loc, mkt = scope2_location(dc, grid), scope2_market(dc, grid, renew * e)
-    emb = embodied_annual(dc)
+    lc = embodied_lifecycle(dc, rsp_years=rsp)
+    emb_annual = lc["modules"]["annualized_excl_D_per_year"]
     load = np.full(HOURS, e / HOURS)
     cfe = hourly_cfe(load, synthetic_cfe_profile(e * renew)) if renew > 0 else 0.0
     c = st.columns(4)
     c[0].metric("Location-based tCO2e", f"{loc:,.0f}")
     c[1].metric("Market-based tCO2e", f"{mkt:,.0f}")
-    c[2].metric("Embodied tCO2e/yr", f"{emb['total']:,.0f}")
+    c[2].metric("Embodied tCO2e/yr (A-C)", f"{emb_annual:,.0f}")
     c[3].metric("Hourly CFE", f"{cfe:.0%}")
+
+    st.caption(f"Embodied carbon by EN 15978 module over a {rsp}-year RSP (tCO2e); "
+               f"module D is reported separately, not in the A-C total.")
+    mods = lc["modules"]
+    st.dataframe({
+        "module": ["A initial (A1-A5)", "B4 replacement", "C end of life",
+                   "A-C total", "D beyond boundary (separate)"],
+        "tCO2e over RSP": [mods["A_initial"], mods["B4_replacement"], mods["C_end_of_life"],
+                           mods["total_excl_D"], mods["D_beyond_boundary"]],
+    })

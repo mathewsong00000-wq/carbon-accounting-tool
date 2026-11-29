@@ -11,10 +11,32 @@ Open-source Python tool with two modules that share one calculation core:
 
 ```bash
 pip install -r requirements.txt
-python -m pytest          # 15 tests
+python -m pytest          # 29 tests
 python run_demo.py        # writes outputs/financed_emissions_by_loan.csv
 streamlit run app.py      # interactive demo
 ```
+
+## Calculation standards
+
+Each calculation follows a published standard; the factor values in `data/` stay
+ILLUSTRATIVE and are governed separately. See `src/rcat/standards.py` and
+`docs/METHODOLOGY.md`.
+
+| Calculation | Governing standard(s) |
+|---|---|
+| Financed emissions, attribution, data quality | PCAF (2022), Part A |
+| Data centre Scope 2 (location + market) | GHG Protocol Scope 2 Guidance (2015) |
+| Embodied-carbon LCA framework | ISO 14040 / ISO 14044 (2006) |
+| Component service life (Factors Method) | ISO 15686-1:2011 |
+| Life-cycle modules A-D | EN 15804:2012+A2:2019 |
+| Building embodied carbon over a reference study period | EN 15978:2011 |
+| EPD input data | ISO 14025:2006 |
+
+The embodied-carbon engine (`src/rcat/lca.py`) assesses life-cycle modules
+(A1-A3, A4-A5, B4 replacement, C, and module D reported separately) over a
+**reference study period**, with ISO 15686 service lives driving replacement
+counts - the method from M. Song's thesis on reference study periods. It reduces
+exactly to the previous flat amortisation as a special case.
 
 ## What the demo shows (illustrative numbers)
 
@@ -25,16 +47,18 @@ streamlit run app.py      # interactive demo
 ## Structure
 
 ```
-src/rcat/pcaf.py         attribution factor, building emissions, portfolio summary
+src/rcat/pcaf.py         attribution factor, building emissions, portfolio summary, financed embodied
 src/rcat/datacentre.py   Scope 2 (location/market), hourly CFE, embodied carbon
+src/rcat/lca.py          EN 15978 / ISO 15686 embodied carbon over a reference study period
+src/rcat/standards.py    registry of the standards governing each calculation
 src/rcat/portfolio.py    synthetic loan book generator (seeded, deterministic)
 src/rcat/factors.py      CSV loaders
-data/                    illustrative emission factors and benchmark EUIs
+data/                    illustrative emission factors, benchmark EUIs, embodied factors
 tests/                   hand-calculated unit tests
-docs/METHODOLOGY.md      assumptions, formulas, limitations
+docs/METHODOLOGY.md      assumptions, formulas, standards, limitations
 app.py                   Streamlit demo
 ```
 
 ## Limitations
 
-Simplified data quality ladder (scores 1 and 3 only), operational emissions only for buildings, single-year static factors, synthetic hourly supply profile, and no Scope 1 or refrigerant leakage. Not disclosure-ready.
+Simplified data quality ladder (scores 1 and 3 only); financed emissions are operational by default, with embodied carbon available as an opt-in EN 15978 term (`financed_embodied`); single-year static grid factors; synthetic hourly supply profile; illustrative embodied intensities; one replacement scenario, no uncertainty analysis; no Scope 1 or refrigerant leakage. Not disclosure-ready.

@@ -1,13 +1,24 @@
 """Data centre carbon accounting: Scope 2 (both methods), hourly CFE, embodied carbon.
 
-Scope 2 follows the GHG Protocol Scope 2 Guidance dual-reporting idea:
+Scope 2 follows the GHG Protocol Scope 2 Guidance (2015) dual-reporting method:
   location-based = energy x average grid factor
   market-based   = (energy - contracted renewable energy) x residual mix factor
-Embodied carbon (Scope 3 category 2, capital goods) is amortised straight-line.
-All default parameters are ILLUSTRATIVE.
+
+Embodied carbon is available two ways:
+  - ``embodied_annual``: the original flat straight-line amortisation (kept for
+    backward compatibility and quick estimates).
+  - ``embodied_lifecycle``: EN 15978 life-cycle modules (A1–A3, A4–A5, B4, C,
+    and module D reported separately) over a Reference Study Period, with
+    component replacement counts from the ISO 15686-1 Factors Method. This is the
+    standards-grounded path; ``embodied_annual`` is its special case when only
+    product-stage (A1–A3) data is supplied and the RSP equals the component life.
+
+All default parameters are ILLUSTRATIVE. Governing standards: see rcat.standards.
 """
 from dataclasses import dataclass
 import numpy as np
+
+from .lca import Element, embodied_over_rsp
 
 HOURS = 8760
 
@@ -64,7 +75,55 @@ def hourly_cfe(load_mwh_hourly: np.ndarray, supply_mwh_hourly: np.ndarray) -> fl
 
 
 def embodied_annual(dc: DataCentre) -> dict:
-    """Annualised embodied carbon, tCO2e/yr."""
+    """Annualised embodied carbon, tCO2e/yr (flat straight-line amortisation).
+
+    Simple product-stage estimate kept for backward compatibility. For the
+    standards-based assessment (EN 15978 modules over a reference study period,
+    with ISO 15686 service-life-driven replacement), use ``embodied_lifecycle``.
+    """
     building = dc.floor_area_m2 * dc.building_embodied_kgco2e_per_m2 / 1000.0 / dc.building_life_years
     it = dc.servers * dc.server_embodied_kgco2e / 1000.0 / dc.server_refresh_years
     return {"building": building, "it_equipment": it, "total": building + it}
+
+
+def embodied_lifecycle(dc: DataCentre, rsp_years: int = None,
+                       building_a4a5: float = 0.0, building_c: float = 0.0, building_d: float = 0.0,
+                       server_a4a5: float = 0.0, server_c: float = 0.0, server_d: float = 0.0) -> dict:
+    """EN 15978 life-cycle embodied carbon over a Reference Study Period (RSP).
+
+    Models the data centre as two EN 15804 elements — the building shell (service
+    life = ``building_life_years``) and the IT fleet (service life =
+    ``server_refresh_years``) — and aggregates modules A–C over the RSP with the
+    ISO 15686-1 Factors Method driving replacement counts. Module D is reported
+    separately, never summed into the A–C total.
+
+    The building's product intensity reuses ``building_embodied_kgco2e_per_m2``
+    (A1–A3) and the fleet reuses ``server_embodied_kgco2e`` per server; the
+    transport/construction (A4–A5), end-of-life (C) and module-D intensities
+    default to 0 so no data is invented. When they are 0 and the RSP equals
+    ``building_life_years``, the annualised A–C result equals ``embodied_annual``.
+    """
+    rsp = int(rsp_years) if rsp_years else dc.building_life_years
+    elements = [
+        Element(
+            name="building",
+            quantity=dc.floor_area_m2,
+            unit="m2",
+            a1a3_kgco2e_per_unit=dc.building_embodied_kgco2e_per_m2,
+            a4a5_kgco2e_per_unit=building_a4a5,
+            c_kgco2e_per_unit=building_c,
+            module_d_kgco2e_per_unit=building_d,
+            reference_service_life_years=dc.building_life_years,
+        ),
+        Element(
+            name="it_equipment",
+            quantity=dc.servers,
+            unit="unit",
+            a1a3_kgco2e_per_unit=dc.server_embodied_kgco2e,
+            a4a5_kgco2e_per_unit=server_a4a5,
+            c_kgco2e_per_unit=server_c,
+            module_d_kgco2e_per_unit=server_d,
+            reference_service_life_years=dc.server_refresh_years,
+        ),
+    ]
+    return embodied_over_rsp(elements, rsp)

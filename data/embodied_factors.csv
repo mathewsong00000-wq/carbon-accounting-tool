@@ -1,0 +1,5 @@
+element,unit,a1a3_kgco2e_per_unit,a4a5_kgco2e_per_unit,c_kgco2e_per_unit,module_d_kgco2e_per_unit,reference_service_life_years,status
+Building shell (office),m2,320,25,18,-40,60,ILLUSTRATIVE - replace with sourced EPDs (ISO 14025 / EN 15804); values are placeholders
+MEP services,m2,110,8,6,-5,25,ILLUSTRATIVE - replace with sourced EPDs (ISO 14025 / EN 15804); values are placeholders
+Data centre building,m2,1200,60,40,-120,50,ILLUSTRATIVE - replace with sourced EPDs; placeholder
+Server (per unit),unit,1500,40,30,-200,5,ILLUSTRATIVE - replace with hardware LCA / EPD; placeholder

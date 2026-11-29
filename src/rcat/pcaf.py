@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from typing import Optional
 import pandas as pd
 
+from .lca import Element, embodied_over_rsp
+
 
 @dataclass
 class Loan:
@@ -65,6 +67,47 @@ def financed_emissions(loan: Loan, grid: pd.DataFrame, eui: pd.DataFrame) -> dic
         "floor_area_m2": loan.floor_area_m2,
         "financed_area_m2": af * loan.floor_area_m2,
         "dq_score": dq,
+    }
+
+
+def financed_embodied(loan: Loan, a1a3_kgco2e_per_m2: float, rsp_years: int,
+                      reference_service_life_years: float,
+                      a4a5_kgco2e_per_m2: float = 0.0, c_kgco2e_per_m2: float = 0.0,
+                      module_d_kgco2e_per_m2: float = 0.0) -> dict:
+    """Financed *embodied* carbon for a loan (extension beyond standard PCAF).
+
+    Standard PCAF commercial-real-estate accounting covers operational emissions
+    only. This adds the building's embodied carbon, assessed with the EN 15978 /
+    ISO 15686 life-cycle engine over a reference study period and attributed to
+    the lender by the same PCAF attribution factor:
+
+        financed embodied (tCO2e/yr) = attribution factor
+                                       x annualized embodied carbon (A–C, over RSP)
+
+    It is opt-in and reported separately from operational financed emissions. All
+    intensities are ILLUSTRATIVE unless sourced EPD values (ISO 14025 / EN 15804)
+    are supplied. Module D is reported separately, never added to the A–C total.
+    """
+    af = attribution_factor(loan.outstanding, loan.property_value)
+    element = Element(
+        name=loan.loan_id,
+        quantity=loan.floor_area_m2,
+        unit="m2",
+        a1a3_kgco2e_per_unit=a1a3_kgco2e_per_m2,
+        a4a5_kgco2e_per_unit=a4a5_kgco2e_per_m2,
+        c_kgco2e_per_unit=c_kgco2e_per_m2,
+        module_d_kgco2e_per_unit=module_d_kgco2e_per_m2,
+        reference_service_life_years=reference_service_life_years,
+    )
+    r = embodied_over_rsp([element], rsp_years)
+    annual_ac = r["modules"]["annualized_excl_D_per_year"]
+    annual_d = r["modules"]["D_beyond_boundary"] / rsp_years
+    return {
+        "loan_id": loan.loan_id,
+        "attribution_factor": af,
+        "building_embodied_tco2e_yr": annual_ac,
+        "financed_embodied_tco2e_yr": af * annual_ac,
+        "financed_module_d_tco2e_yr": af * annual_d,  # separate, not in the A–C total
     }
 
 

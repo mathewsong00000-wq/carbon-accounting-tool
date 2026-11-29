@@ -34,10 +34,76 @@ Every factor in `data/*.csv` is flagged ILLUSTRATIVE. Sources to use when replac
 - ENERGY STAR Portfolio Manager / NRCan benchmarks for EUI
 - OneClick LCA / EC3 / ecoinvent for embodied carbon
 
-## 4. Known limitations
+## 4. Embodied carbon: EN 15978 life-cycle over a reference study period
 
-Static annual factors, synthetic supply profile, flat data centre load, no uncertainty analysis, no embodied carbon in the financed-emissions module yet (a natural extension using the author's thesis LCA framework).
+`src/rcat/lca.py` implements the calculation method the building-LCA standards
+prescribe, in place of a flat amortisation. It is used by the data centre module
+(`embodied_lifecycle`) and is available as an opt-in embodied term for the
+financed-emissions module (`financed_embodied`).
 
-## 5. Verification
+- **System and framework (ISO 14040 / ISO 14044).** A functional unit (the
+  element quantity, e.g. per m2 or per server), a declared boundary (embodied
+  GWP of the elements supplied; operational energy is handled separately), and an
+  explicit cut-off: transport/construction (A4-A5), end-of-life (C) and module-D
+  intensities default to 0 when the user has no sourced value, rather than being
+  invented.
+- **Component service life (ISO 15686-1 Factors Method).**
+  `ESL = RSL x A x B x C x D x E x F x G`, each factor defaulting to 1.0.
+- **Life-cycle modules (EN 15804).** Results are reported by module: A1-A3
+  product, A4-A5 construction, B4 replacement, C1-C4 end of life, and module D
+  (benefits/loads beyond the boundary) **separately**.
+- **Aggregation over an RSP (EN 15978).** The reference study period sets how
+  many replacement cycles fall inside the boundary:
+  `replacements = max(ceil(RSP / ESL) - 1, 0)`. Each installed instance
+  (1 initial + replacements) accrues product, construction and end-of-life
+  impacts. The life-cycle total is A-C; **module D is never summed into it**.
+- **Product data (ISO 14025 / EN 15804).** Intensities are intended to come from
+  Type III EPDs developed under a common PCR. The shipped `data/embodied_factors.csv`
+  values are ILLUSTRATIVE placeholders.
 
-`tests/` contains hand-calculated checks (e.g. 2,000,000 kWh x 0.54 kg/kWh = 1,080 t; AF 0.5 gives 540 t) plus invariants such as hourly CFE below 100% when annual volume is matched.
+Replacement convention chosen (EN 15978 permits scenario choice): an element
+installed at t=0 is replaced strictly before the RSP ends; the component standing
+at RSP end still incurs an end-of-life impact. This is documented so results are
+reproducible, not because it is the only admissible scenario.
+
+Consistency: with only A1-A3 data and `RSP = component life`, the annualised A-C
+result equals the original `embodied_annual` figure (asserted in
+`tests/test_lca.py::test_lifecycle_reduces_to_embodied_annual`).
+
+## 5. Governing standards
+
+`src/rcat/standards.py` records the standard that governs each calculation. Standard
+numbers, titles and issuers are public record; the factor *values* in `data/` remain
+ILLUSTRATIVE and are governed separately (sections 3-4).
+
+| Calculation | Governing standard(s) |
+|---|---|
+| Attribution factor, financed emissions, data quality | PCAF (2022), Part A |
+| Data centre Scope 2 (location + market, dual reporting) | GHG Protocol Scope 2 Guidance (2015) |
+| Embodied carbon framework (goal/scope, allocation, cut-off) | ISO 14040:2006, ISO 14044:2006 |
+| Component service life (Factors Method) | ISO 15686-1:2011 |
+| Life-cycle modules A-D | EN 15804:2012+A2:2019 |
+| Building embodied carbon over a reference study period | EN 15978:2011 |
+| Form of embodied input data (EPDs) | ISO 14025:2006 |
+
+Impact assessment in the author's thesis uses the EPA TRACI characterisation method;
+this tool reports global-warming potential (tCO2e) only and does not implement the
+full TRACI impact set.
+
+## 6. Known limitations
+
+- Operational grid factors are static annual values; no hourly or marginal factors.
+- Data centre load is flat; the hourly supply profile is synthetic.
+- Embodied module intensities (A4-A5, C, D) ship as 0 unless supplied, so a result
+  built on A1-A3 only understates the full life cycle - by design, not omission.
+- One replacement scenario is modelled; no probabilistic service life or
+  uncertainty analysis (the thesis itself explores RSP sensitivity more fully).
+- PCAF data-quality ladder implements scores 1 and 3 only; no Scope 1 or refrigerants.
+- Not disclosure-ready; a methods demonstrator.
+
+## 7. Verification
+
+`tests/` contains hand-calculated checks (e.g. 2,000,000 kWh x 0.54 kg/kWh = 1,080 t;
+AF 0.5 gives 540 t; ISO 15686 ESL and EN 15978 replacement counts; module D excluded
+from the A-C total) plus invariants such as hourly CFE below 100% when annual volume
+is matched. 29 tests, run with `python -m pytest`.
