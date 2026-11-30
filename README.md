@@ -3,6 +3,7 @@
 Open-source Python tool with two modules that share one calculation core:
 
 1. **Financed emissions (banks):** PCAF-style attribution of building emissions to a lender for a commercial real estate (CRE) loan book. Reports financed tCO2e, physical intensity (kgCO2e/m2), economic intensity (tCO2e per CAD million) and an outstanding-weighted data quality score.
+   Before calculating, an **input QA screen** checks the loan book (duplicate IDs, missing values, unknown regions, implausible metered EUIs, attribution above 1) and reports errors, warnings and the share of outstanding that can be calculated.
 2. **Data centre carbon (big tech):** Scope 2 under both location-based and market-based methods, hourly carbon-free energy (CFE) score, and annualised embodied carbon of the building and IT equipment.
 
 > **Emission factors are sourced; the portfolio and scenarios are synthetic.** Grid factors and building EUIs in `data/` now carry real citations (ECCC/NIR, EPA eGRID, ENERGY STAR/SCIEU) in a `source` column; embodied intensities are representative published benchmarks (LETI/RIBA, Dell PCFs) to be replaced with project-specific EPDs. The loan book and data-centre configuration are generated synthetic examples, so the **results are illustrative of the method, not real findings.** See `docs/METHODOLOGY.md`.
@@ -53,6 +54,7 @@ exactly to the previous flat amortisation as a special case.
 ## What the demo shows (synthetic portfolio, sourced factors)
 
 - A 50-loan synthetic CRE book gives about 21.4 ktCO2e/yr financed emissions, about 36 kgCO2e/m2, with a weighted data quality score of 2.4. Regional grid mix dominates: Alberta-based loans (grid 0.540 kgCO2e/kWh) drive about 92% of the total, while Quebec's hydro grid (0.0017) contributes under half a percent.
+- The QA screen, run on the 50 loans plus 5 deliberately flawed synthetic records, blocks 3 (duplicate ID, missing property value, region with no grid factor) and warns on 2 (a metered EUI 1,125x the benchmark median, a loan above property value). 99.7% of submitted outstanding stays calculable.
 - For a 10 MW IT data centre, **embodied carbon is about 11% of the footprint on a high-carbon grid but about 95% on a very clean grid**, so construction and hardware matter most exactly where operational emissions are lowest.
 - Contracting 100% of annual energy volume as renewables yields only about 71% hourly CFE with a solar/wind-shaped supply profile, which is why annual matching and hourly matching can tell different stories.
 
@@ -61,6 +63,7 @@ exactly to the previous flat amortisation as a special case.
 ```
 src/rcat/pcaf.py         attribution factor, building emissions, portfolio summary, financed embodied
 src/rcat/datacentre.py   Scope 2 (location/market), hourly CFE, embodied carbon
+src/rcat/qa.py           input validation and QA report for the loan book
 src/rcat/lca.py          EN 15978 / ISO 15686 embodied carbon over a reference study period
 src/rcat/standards.py    registry of the standards governing each calculation
 src/rcat/portfolio.py    synthetic loan book generator (seeded, deterministic)
@@ -79,4 +82,4 @@ MIT - see [LICENSE](LICENSE).
 
 ## Limitations
 
-Simplified data quality ladder (scores 1 and 3 only); financed emissions are operational by default, with embodied carbon available as an opt-in EN 15978 term (`financed_embodied`); grid factors are single-year static values and the tool treats a building's whole site energy as electricity (no fuel split); residual-mix factors for Canadian provinces are proxied by the grid factor; embodied intensities are representative benchmarks pending project EPDs; synthetic hourly supply profile; one replacement scenario, no uncertainty analysis; no Scope 1 or refrigerant leakage. The loan book and data-centre scenario are synthetic. Not disclosure-ready.
+Simplified data quality ladder (scores 1 and 3 only); rule-based input QA with an analyst-chosen EUI screening band, not a sourced benchmark; financed emissions are operational by default, with embodied carbon available as an opt-in EN 15978 term (`financed_embodied`); grid factors are single-year static values and the tool treats a building's whole site energy as electricity (no fuel split); residual-mix factors for Canadian provinces are proxied by the grid factor; embodied intensities are representative benchmarks pending project EPDs; synthetic hourly supply profile; one replacement scenario, no uncertainty analysis; no Scope 1 or refrigerant leakage. The loan book and data-centre scenario are synthetic. Not disclosure-ready.

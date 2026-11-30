@@ -2,6 +2,7 @@
 
 Two modules sharing one set of emission factors:
   - pcaf: PCAF-style financed emissions for commercial real estate loans
+  - qa: input validation report for the loan book, run before calculation
   - datacentre: Scope 2 (location/market-based), hourly CFE and embodied carbon
 
 Calculation methods are governed by published standards (GHG Protocol Scope 2,
@@ -16,6 +17,7 @@ from .datacentre import (DataCentre, operational_energy_mwh, scope2_location, sc
                          hourly_cfe, embodied_annual, embodied_lifecycle)
 from .lca import (Element, estimated_service_life, replacements_over_rsp,
                   element_embodied_over_rsp, embodied_over_rsp)
+from .qa import QAReport, validate_loans, validate_factor_tables
 from . import standards
 
 __all__ = [
@@ -26,5 +28,6 @@ __all__ = [
     "hourly_cfe", "embodied_annual", "embodied_lifecycle",
     "Element", "estimated_service_life", "replacements_over_rsp",
     "element_embodied_over_rsp", "embodied_over_rsp",
+    "QAReport", "validate_loans", "validate_factor_tables",
     "standards",
 ]

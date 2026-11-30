@@ -15,6 +15,47 @@ Simplified from the PCAF Global GHG Accounting and Reporting Standard, commercia
 
 Not implemented: DQ scores 2, 4 and 5 (energy labels, area-estimated-from-value), refrigerants, on-site Scope 1 fuel, absolute-emissions trend reporting, and the PCAF treatment of loans with no value at origination.
 
+## 1a. Input QA (before calculation)
+
+`rcat.qa.validate_loans` screens the loan book before any emissions are calculated and
+returns an issue list (`outputs/qa_issues.csv` in the demo) plus a coverage summary. It is
+separate from the PCAF DQ score: the DQ score grades the *type* of energy data (metered vs.
+estimated); QA checks whether the data supplied is *usable and plausible*.
+
+| ID | Severity | Check |
+|---|---|---|
+| E01 | error | Duplicate `loan_id` (first occurrence kept) |
+| E02 | error | Property value missing or not positive |
+| E03 | error | Outstanding missing or negative |
+| E04 | error | Region has no grid factor |
+| E05 | error | No metered energy and no benchmark EUI for the building type |
+| E06 | error | No metered energy and floor area missing or not positive |
+| E07 | error | Metered energy negative |
+| W01 | warning | Outstanding exceeds property value (attribution capped at 1) |
+| W02 | warning | Metered EUI outside the screening band around the benchmark median |
+| W03 | warning | Metered energy is zero |
+| W04 | warning | Metered energy but no floor area (loan drops out of physical intensity) |
+| I01 | info | Energy estimated from benchmark EUI (DQ 3) |
+| F01 | error | Factor table value missing or not positive |
+| F02 | warning | Factor table row without a source citation |
+
+- Loans with errors are excluded from `QAReport.passed_loans`; warnings and info notes do
+  not exclude a loan, so a warned loan stays in the results until someone reviews it.
+- Coverage = outstanding of passed loans / outstanding submitted. Excluded exposure is a
+  coverage gap that a real disclosure would have to state.
+- **The W02 band (default 0.25x-4x the sourced median EUI) is an analyst-chosen screening
+  parameter, not a sourced benchmark.** It is set wide so it catches likely unit or entry
+  errors (for example kWh entered x1000), not ordinary efficient or inefficient buildings.
+  It is configurable via `eui_band`.
+- The demo screens the 50 generated loans plus 5 fixed, deliberately flawed synthetic
+  records (`synthetic_flawed_records`), one per typical problem. Headline results use the 50
+  clean loans only.
+
+Limitations: rule-based checks only (no statistical outlier detection, no cross-year
+consistency check, since there is no year-over-year data yet); a factor-table error (F01)
+is reported but does not by itself exclude loans in that region; no reviewer sign-off or
+override workflow.
+
 ## 2. Data centre
 
 - Energy: `IT load (MW) x PUE x 8760 h`.
@@ -120,6 +161,7 @@ full TRACI impact set.
 - One replacement scenario is modelled; no probabilistic service life or
   uncertainty analysis (the thesis itself explores RSP sensitivity more fully).
 - PCAF data-quality ladder implements scores 1 and 3 only; no Scope 1 or refrigerants.
+- Input QA is rule-based with an analyst-chosen EUI screening band (see section 1a).
 - Not disclosure-ready; a methods demonstrator.
 
 ## 7. Verification
@@ -127,4 +169,5 @@ full TRACI impact set.
 `tests/` contains hand-calculated checks (e.g. 2,000,000 kWh x 0.54 kg/kWh = 1,080 t;
 AF 0.5 gives 540 t; ISO 15686 ESL and EN 15978 replacement counts; module D excluded
 from the A-C total) plus invariants such as hourly CFE below 100% when annual volume
-is matched. 29 tests, run with `python -m pytest`.
+is matched, and QA checks against hand-built flawed loans (e.g. 2e9 kWh over 10,000 m2
+= 200,000 kWh/m2, 826x the 242 Office median, flagged W02). 47 tests, run with `python -m pytest`.

@@ -7,13 +7,28 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 import numpy as np
 from rcat import (DataCentre, load_grid_factors, load_eui, portfolio_summary, operational_energy_mwh,
                   scope2_location, scope2_market, hourly_cfe, embodied_annual, embodied_lifecycle,
-                  financed_embodied, Loan, standards)
-from rcat.portfolio import synthetic_portfolio
+                  financed_embodied, Loan, standards, validate_loans)
+from rcat.portfolio import synthetic_portfolio, synthetic_flawed_records
 from rcat.datacentre import synthetic_cfe_profile, HOURS
 
 out = Path(__file__).parent / "outputs"
 out.mkdir(exist_ok=True)
 grid, eui = load_grid_factors(), load_eui()
+
+# --- Input QA: screen the loan book before calculating ---------------------
+# The 50 generated loans plus 5 deliberately flawed synthetic records, to show
+# what the screen catches. Only the 50 clean loans feed the results below.
+qa = validate_loans(synthetic_portfolio(50) + synthetic_flawed_records(), grid, eui)
+qa.issues.to_csv(out / "qa_issues.csv", index=False)
+q = qa.summary()
+print("== Input QA (50 synthetic loans + 5 seeded flawed records) ==")
+print(f"Loans screened:           {q['loans']}  (passed {q['loans_passed']}, "
+      f"blocked by errors {q['loans_with_errors']}, warnings only {q['loans_with_warnings_only']})")
+print(f"Outstanding coverage:     {q['outstanding_coverage']:.1%} of submitted exposure calculable")
+print(f"Info notes:               {q['info']} loans estimated from benchmark EUI (DQ 3)")
+for _, r in qa.issues[qa.issues["severity"] != "info"].iterrows():
+    print(f"  [{r['severity']:7}] {r['check_id']} {r['loan_id']}: {r['message']}")
+print()
 
 # --- Financed emissions -----------------------------------------------------
 df, s = portfolio_summary(synthetic_portfolio(50), grid, eui)

@@ -8,8 +8,8 @@ import numpy as np
 import streamlit as st
 from rcat import (DataCentre, load_grid_factors, load_eui, portfolio_summary, operational_energy_mwh,
                   scope2_location, scope2_market, hourly_cfe, embodied_annual, embodied_lifecycle,
-                  standards)
-from rcat.portfolio import synthetic_portfolio
+                  standards, validate_loans)
+from rcat.portfolio import synthetic_portfolio, synthetic_flawed_records
 from rcat.datacentre import synthetic_cfe_profile, HOURS
 
 st.set_page_config(page_title="Real-asset Carbon Accounting", layout="wide")
@@ -31,7 +31,19 @@ tab1, tab2 = st.tabs(["Financed emissions (CRE)", "Data centre"])
 with tab1:
     n = st.slider("Synthetic loans", 10, 200, 50)
     seed = st.number_input("Random seed", value=42, step=1)
-    df, s = portfolio_summary(synthetic_portfolio(n, int(seed)), grid, eui)
+    flawed = st.checkbox("Add 5 seeded flawed records (to see what the QA screen catches)", value=False)
+    book = synthetic_portfolio(n, int(seed)) + (synthetic_flawed_records() if flawed else [])
+    qa = validate_loans(book, grid, eui)
+    q = qa.summary()
+    with st.expander(f"Input QA: {q['errors']} errors, {q['warnings']} warnings, "
+                     f"{q['outstanding_coverage']:.1%} of outstanding calculable", expanded=flawed):
+        st.caption("Errors exclude a loan from the results; warnings need review; info notes "
+                   "mark benchmark-estimated energy (PCAF DQ 3). Screening thresholds are "
+                   "analyst-chosen, not sourced benchmarks. Loans with warnings stay in the "
+                   "results until a reviewer corrects or removes them.")
+        show_info = st.checkbox("Show info notes", value=False)
+        st.dataframe(qa.issues if show_info else qa.issues[qa.issues["severity"] != "info"])
+    df, s = portfolio_summary(qa.passed_loans, grid, eui)
     c = st.columns(4)
     c[0].metric("Financed tCO2e/yr", f"{s['financed_tco2e']:,.0f}")
     c[1].metric("kgCO2e/m2", f"{s['intensity_kgco2e_per_m2']:.1f}")
