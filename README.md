@@ -12,7 +12,7 @@ Open-source Python tool with two modules that share one calculation core:
 
 ```bash
 pip install -e ".[app,dev]"   # installs the rcat package + Streamlit + pytest
-python -m pytest              # 29 tests
+python -m pytest              # 47 tests
 rcat                         # worked example of both modules
 rcat --standards             # list the governing standards
 rcat --loans 100 --region Quebec
