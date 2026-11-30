@@ -73,8 +73,12 @@ pyproject.toml           installable package (pip install -e .)
 data/                    sourced emission factors, benchmark EUIs, embodied benchmarks (each with a source column)
 tests/                   hand-calculated unit tests
 docs/METHODOLOGY.md      assumptions, formulas, standards, limitations
+docs/WALKTHROUGH.md      feature-by-feature tour of the app and the norm each reflects
 app.py                   Streamlit demo
 ```
+
+New to the tool? [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) explains every feature
+in the app and the industry standard behind it.
 
 ## License
 
